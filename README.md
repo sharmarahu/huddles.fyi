@@ -62,6 +62,30 @@ sample company at `demo.<domain>`), `--offline` (images loaded with
 `docker load`), `--version x.y.z`. Running the installer again on the same
 folder keeps your settings and data.
 
+`https://huddles.localhost/` goes straight to the app (`/app`). There is no
+public landing page in the self-hosted edition.
+
+### Install with full demo data
+
+Add `--demo` to load **Acme Software**, a complete sample company with users,
+huddles and chat history, DMs and AI chats, Scrum boards, sprints and tickets,
+initiatives, epics and milestones, retros, standups, canvases and audit events:
+
+```bash
+bash install.sh --email you@company.com --demo
+```
+
+Or add it later to an existing install (Huddle restarts while it loads):
+
+```bash
+cd huddle && ./huddle demo
+```
+
+Open **https://demo.huddles.localhost/** (or `https://demo.<your domain>/`). It
+signs you in automatically to a read-only product tour, so it needs no
+password. The sample company does not count against your licence, and running
+`./huddle demo` again does nothing if it is already loaded.
+
 ## What runs
 
 A standard install runs **2 containers**. A third is optional.

@@ -38,7 +38,10 @@ super-user email and a generated password. Then:
    in as the super user.
 
 Options: `--domain huddle.example.com`, `--demo` (adds a read-only sample
-company at `demo.<domain>`), `--offline` (see [Offline install](#offline-install)).
+company at `demo.<domain>` with full sample data; add it later with
+`./huddle demo`), `--offline` (see [Offline install](#offline-install)).
+The main address (`https://<domain>/`) opens the app at `/app`; there is no
+public landing page.
 If the installer reports that a release was not found, check the version
 number with your provider (`--version x.y.z`).
 
