@@ -223,6 +223,23 @@ wait_healthy() {
   return 1
 }
 
+# Pull both images; on failure, say whether the version does not exist or
+# this Docker account has no access.
+pull_images() {
+  local log; log="$(mktemp)"
+  if COMPOSE_PROGRESS=plain docker compose pull runtime caddy >"$log" 2>&1; then rm -f "$log"; return 0; fi
+  if grep -qiE "manifest unknown|not found" "$log"; then
+    say "Release not found: $(env_get HUDDLE_RUNTIME_IMAGE) or $(env_get HUDDLE_CADDY_IMAGE) is not published." >&2
+    say "Check the version with your provider (install with --version x.y.z)." >&2
+  elif grep -qiE "denied|unauthorized|authentication required" "$log"; then
+    say "Access denied. The images are private: run 'docker login' with the Docker Hub account" >&2
+    say "that was granted access, then run this again." >&2
+  else
+    tail -5 "$log" >&2
+  fi
+  rm -f "$log"; return 1
+}
+
 credentials() { docker compose exec -T runtime cat /data/admin-credentials.json 2>/dev/null || true; }
 json_field() { sed -n "s/.*\"$1\": *\"\\([^\"]*\\)\".*/\\1/p"; }
 
@@ -301,7 +318,7 @@ cmd_install() {
       || die "The images $(env_get HUDDLE_RUNTIME_IMAGE) and $(env_get HUDDLE_CADDY_IMAGE) are not on this machine."
   else
     step "Pulling images…"
-    COMPOSE_PROGRESS=auto docker compose pull runtime caddy || die "Could not pull the images. They are private: run 'docker login' with the Docker Hub account that was granted access, then run the installer again."
+    pull_images || die "Could not pull the images; nothing was started."
   fi
   step "Starting Huddle (the first start takes about a minute)…"
   docker compose up -d
@@ -442,7 +459,7 @@ cmd_upgrade() {
   local rt cy; rt="$(env_get HUDDLE_RUNTIME_IMAGE)"; cy="$(env_get HUDDLE_CADDY_IMAGE)"
   env_set HUDDLE_RUNTIME_IMAGE "${rt%:*}:$v"
   env_set HUDDLE_CADDY_IMAGE "${cy%:*}:$v"
-  COMPOSE_PROGRESS=auto docker compose pull runtime caddy || { env_set HUDDLE_RUNTIME_IMAGE "$rt"; env_set HUDDLE_CADDY_IMAGE "$cy"; die "Could not pull version $v; nothing was changed."; }
+  pull_images || { env_set HUDDLE_RUNTIME_IMAGE "$rt"; env_set HUDDLE_CADDY_IMAGE "$cy"; die "Could not pull version $v; nothing was changed."; }
   docker compose up -d
   wait_healthy || die "Version $v did not become healthy. See ./huddle logs. To go back, restore the pre-upgrade backup with the previous version."
   say "✓ Upgraded to $v"
