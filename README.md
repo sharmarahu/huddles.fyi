@@ -14,26 +14,47 @@ images on Docker Hub (`sharmarahu/huddle-runtime` and `sharmarahu/huddle-caddy`)
 No source code is shipped. A licence key from your provider unlocks use beyond the
 30-day evaluation.
 
-## Install in one command
+## Quick start (about 5 minutes)
 
-Requirements: Docker Desktop (macOS, Windows) or Docker Engine 24+ with
-Compose v2 (Linux); 2 CPU cores and 2 GB of free memory (4 and 4 GB
-recommended); 10 GB of disk; ports **80 and 443** free; Chrome, Edge or Firefox.
+### Before you start
+
+- **Docker:** Docker Desktop (macOS, Windows) or Docker Engine 24+ with
+  Compose v2 (Linux). Start it before you install.
+- **Machine:** 2 CPU cores, 2 GB of free memory and 10 GB of disk (4 cores and
+  4 GB recommended). The images are built for x86-64; on an Apple Silicon Mac,
+  Docker Desktop runs them through emulation.
+- **Ports 80 and 443** free on this computer.
+- **Browser:** Chrome, Edge or Firefox.
+- **A terminal with `bash` and `curl`:** Terminal on macOS, any Linux shell.
+
+### Step 1: Download the installer
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/sharmarahu/huddles.fyi/main/install.sh
-bash install.sh --email you@company.com --license HUDDLE1.xxxx
 ```
 
-Leave out `--license` for a 30-day evaluation (3 companies, 10 seats). The
-installer takes 1 to 3 minutes. It:
+### Step 2: Install
 
-1. checks Docker, Compose and that ports 80 and 443 are free;
-2. creates the install folder `./huddle` (change it with `--dir`) containing
-   `compose.yaml`, `.env` (your settings) and `huddle`, a copy of the installer
-   that manages the installation;
-3. pulls the two images and starts them;
-4. waits until Huddle is healthy and prints how to sign in:
+Pick **one** of these. Use your own email address: it becomes the **super
+user**, the administrator of the whole installation.
+
+**A. With full demo data (recommended for a first look)**
+
+```bash
+bash install.sh --email you@company.com --demo
+```
+
+**B. Empty, for real use**
+
+```bash
+bash install.sh --email you@company.com
+```
+
+Add `--license HUDDLE1.xxxx` if you have a licence key. Without one, Huddle
+runs as a 30-day evaluation (3 companies, 10 seats).
+
+The installer takes 1 to 3 minutes (a few more with `--demo`). It creates a
+folder called `huddle`, downloads the two images, starts them and ends with:
 
 ```
 ✓ Huddle is running:  https://huddles.localhost/
@@ -41,50 +62,94 @@ installer takes 1 to 3 minutes. It:
   Password:     <generated>
   Sign in at:   https://huddles.localhost/login
   Mailbox:      https://mail.huddles.localhost/   (same email and password)
-  Licence:      valid, until 2027-06-30
+  Licence:      evaluation, until 2027-01-12
 ```
 
-Then:
+**Copy the password.** You can show it again at any time with
+`./huddle credentials` (step 3 explains where to run it).
 
-5. `cd huddle && ./huddle trust-cert`. Do this once per computer, so the
-   browser trusts Huddle's certificate. It asks for your computer password.
-6. Open **https://huddles.localhost/login** and sign in as the super user.
-7. Create the first company: **Global Admin → Organizations → + Create Org**.
-   Enter a name and a slug, click **Generate** next to *Subscription ID*, then
-   **Create Organization**. The company gets its own address, for example
-   `https://acme.huddles.localhost/`.
-8. Open the company address and invite people. Until an email provider is set
-   in `.env`, invitations land in the mailbox at `https://mail.huddles.localhost/`.
-
-Installer options: `--dir <folder>`, `--domain huddle.example.com` (a real DNS
-name with a wildcard record), `--license HUDDLE1.…`, `--demo` (a read-only
-sample company at `demo.<domain>`), `--offline` (images loaded with
-`docker load`), `--version x.y.z`. Running the installer again on the same
-folder keeps your settings and data.
-
-`https://huddles.localhost/` goes straight to the app (`/app`). There is no
-public landing page in the self-hosted edition.
-
-### Install with full demo data
-
-Add `--demo` to load **Acme Software**, a complete sample company with users,
-huddles and chat history, DMs and AI chats, Scrum boards, sprints and tickets,
-initiatives, epics and milestones, retros, standups, canvases and audit events:
+### Step 3: Trust the certificate (once per computer)
 
 ```bash
-bash install.sh --email you@company.com --demo
+cd huddle
+./huddle trust-cert
 ```
 
-Or add it later to an existing install (Huddle restarts while it loads):
+It asks for your computer password. Then **quit and reopen your browser**.
+Without this step the browser shows a security warning for every Huddle page.
+
+### Step 4: Open Huddle
+
+| What | Address | How you sign in |
+|---|---|---|
+| **Demo company** (only if you used `--demo`) | **https://demo.huddles.localhost/** | Automatically, no password. A read-only tour of *Acme Software*: users, huddles and chat history, DMs, AI chats, a Scrum board with sprints and 180 tickets, roadmap, retros, standups, canvases |
+| **Administration** | **https://huddles.localhost/login** | The super-user email and password from step 2 |
+
+The main address goes straight to the app; there is no landing page.
+
+### Step 5: Create your own company
+
+1. Sign in at https://huddles.localhost/login as the super user.
+2. Open **Global Admin → Organizations → + Create Org**.
+3. Enter a name and a short slug (for example `acme`), click **Generate** next
+   to *Subscription ID*, then click **Create Organization**.
+4. Open the company's own address, for example **https://acme.huddles.localhost/**,
+   and invite your team. Until an email provider is set in `huddle/.env`,
+   invitation emails arrive in the built-in mailbox at
+   **https://mail.huddles.localhost/**.
+
+Every company gets its own address, its own database and its own search index.
+
+### Add the demo later
+
+If you installed without `--demo`:
 
 ```bash
-cd huddle && ./huddle demo
+cd huddle
+./huddle demo
 ```
 
-Open **https://demo.huddles.localhost/** (or `https://demo.<your domain>/`). It
-signs you in automatically to a read-only product tour, so it needs no
-password. The sample company does not count against your licence, and running
-`./huddle demo` again does nothing if it is already loaded.
+Huddle restarts while it loads (about a minute). Running it again does nothing
+if the demo is already there. The demo company does not count against your
+licence.
+
+### Installer options
+
+| Option | What it does |
+|---|---|
+| `--email you@company.com` | The super user's email (default `admin@localhost`) |
+| `--demo` | Load the demo company *Acme Software* |
+| `--license HUDDLE1.…` | Install a licence key |
+| `--domain huddle.example.com` | Use a real domain instead of `huddles.localhost`. It needs DNS records for the domain **and** `*.huddle.example.com` pointing at the server, and a certificate (`./huddle cert`) |
+| `--dir <folder>` | Install folder (default `./huddle`) |
+| `--version x.y.z` | Install a specific release |
+| `--offline` | Use images already loaded with `docker load` (no internet) |
+
+Running the installer again on the same folder keeps your settings and data.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `curl: (22) … 404` when downloading | Check the address in step 1 is copied exactly |
+| "Port 80 or 443 is in use" | Stop the other web server or Docker container using it, then run the installer again |
+| The browser says the connection is not private | Run step 3, then quit and reopen the browser |
+| You are sent back to the sign-in page straight away | Your browser has a session from an earlier install. Open Huddle in a private window, or delete the site data for `huddles.localhost` in the browser settings |
+| `demo.huddles.localhost` says the address is not available | The demo is not loaded. Run `./huddle demo` in the `huddle` folder |
+| Forgot the super-user password | `./huddle credentials` in the `huddle` folder |
+| Anything else | `./huddle status` shows what is running; `./huddle logs` shows the application log |
+
+### Start again from zero
+
+```bash
+cd huddle
+./huddle uninstall --delete-data
+cd .. && rm -rf huddle
+```
+
+`uninstall --delete-data` asks you to type `DELETE`, then removes every
+company and all data inside Docker. Removing the folder also deletes its
+`.env` and the backup copies in `huddle/backups`. Then repeat from step 2.
 
 ## What runs
 
