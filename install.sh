@@ -12,6 +12,7 @@
 #   ./huddle status                  containers, health and licence
 #   ./huddle start | stop | restart
 #   ./huddle logs                    follow the application log
+#   ./huddle credentials             show the super user's sign-in email and password
 #   ./huddle backup [--list]         consistent backup, copied to ./backups
 #   ./huddle restore <file> [--yes]  replace all data with a backup
 #   ./huddle cert <fullchain.pem> <privkey.pem> | --internal
@@ -253,9 +254,15 @@ license_line() {
 seed_demo() {
   step "Loading the sample company (https://demo.$(domain)/)…"
   docker compose stop runtime >/dev/null
-  docker compose run --rm --no-deps runtime node runtime/seed-demo.mjs | grep -E 'done|open https' || true
+  local out rc=0
+  out="$(docker compose run --rm --no-deps runtime node runtime/seed-demo.mjs 2>&1)" || rc=$?
   docker compose up -d >/dev/null
   wait_healthy || die "Huddle did not come back after loading the sample company. See: ./huddle logs"
+  if [[ "$rc" != 0 ]]; then
+    printf '%s\n' "$out" | tail -5 >&2
+    die "Could not load the sample company (Huddle itself is running)."
+  fi
+  printf '%s\n' "$out" | sed -n 's/^\[seed-demo\] */  /p' | grep -v -E '^  open https' || true
 }
 
 # ── Commands ─────────────────────────────────────────────────────────────────
@@ -491,6 +498,14 @@ cd "$(dirname "$0")"
 shift
 case "$cmd" in
   status) cmd_status ;;
+  credentials)
+    need_install
+    c="$(credentials)"
+    [[ -n "$c" ]] || die "Could not read the sign-in details. Is Huddle running? (./huddle status)"
+    say "Sign in at: https://$(domain)/login"
+    say "Email:      $(printf '%s' "$c" | json_field email)"
+    say "Password:   $(printf '%s' "$c" | json_field password)"
+    say "(The password set at install. If you changed it in Huddle since, use the new one.)" ;;
   start) need_install; docker compose up -d; wait_healthy && say "✓ Huddle is running: https://$(domain)/" ;;
   stop) need_install; docker compose stop ;;
   restart) need_install; docker compose up -d --force-recreate; wait_healthy && say "✓ Huddle is running: https://$(domain)/" ;;
