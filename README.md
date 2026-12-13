@@ -125,6 +125,7 @@ Run these from the install folder:
 | Trust the local certificate | `./huddle trust-cert` |
 | Licence | `./huddle license` · install or renew: `./huddle license HUDDLE1.…` |
 | Sample company | `./huddle demo` |
+| Show the sign-in email and password | `./huddle credentials` |
 | Upgrade (backs up first) | `./huddle upgrade 1.1.0` |
 | Remove Huddle | `./huddle uninstall` (keeps data) · `./huddle uninstall --delete-data` |
 
