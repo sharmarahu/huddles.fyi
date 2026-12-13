@@ -1,0 +1,4 @@
+huddle/
+backups/
+.env
+*.crt
