@@ -20,11 +20,10 @@ Images are published for `linux/amd64`. Check the release notes for `linux/arm64
 
 ## Install
 
-The images are private. Your provider gives your Docker Hub account access and
-sends you `install.sh` and a licence.
+The images are public on Docker Hub; your licence key comes from your provider.
 
 ```bash
-docker login                                         # the Docker Hub account that was granted access
+curl -fsSLO https://raw.githubusercontent.com/sharmarahu/huddles.fyi/main/install.sh
 bash install.sh --email you@yourcompany.com --license HUDDLE1.…
 ```
 
@@ -40,8 +39,8 @@ super-user email and a generated password. Then:
 
 Options: `--domain huddle.example.com`, `--demo` (adds a read-only sample
 company at `demo.<domain>`), `--offline` (see [Offline install](#offline-install)).
-If the installer reports that it could not pull the images, the account you logged in with has not
-been given access yet.
+If the installer reports that a release was not found, check the version
+number with your provider (`--version x.y.z`).
 
 ## Licence
 

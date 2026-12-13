@@ -26,9 +26,9 @@
 set -euo pipefail
 
 HUDDLE_VERSION_DEFAULT="1.0.0"
-# Docker Hub namespace the images are published under. Access is granted per
-# customer account. For images built on this machine, set HUDDLE_RUNTIME_IMAGE
-# and HUDDLE_CADDY_IMAGE instead and pass --offline.
+# Docker Hub namespace the images are published under (public). For images
+# built on this machine, set HUDDLE_RUNTIME_IMAGE and HUDDLE_CADDY_IMAGE
+# instead and pass --offline.
 HUDDLE_IMAGE_NAMESPACE="${HUDDLE_IMAGE_NAMESPACE:-sharmarahu}"
 
 # Keep Docker Compose's progress output out of the way; image pulls show it.
@@ -232,8 +232,8 @@ pull_images() {
     say "Release not found: $(env_get HUDDLE_RUNTIME_IMAGE) or $(env_get HUDDLE_CADDY_IMAGE) is not published." >&2
     say "Check the version with your provider (install with --version x.y.z)." >&2
   elif grep -qiE "denied|unauthorized|authentication required" "$log"; then
-    say "Access denied. The images are private: run 'docker login' with the Docker Hub account" >&2
-    say "that was granted access, then run this again." >&2
+    say "Docker Hub refused the download. Check this machine's internet access, or run" >&2
+    say "'docker logout' if Docker is signed in to an account that is blocked from these images." >&2
   else
     tail -5 "$log" >&2
   fi

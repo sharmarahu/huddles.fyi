@@ -9,8 +9,10 @@ board. An **AI Scrum Master** writes standup drafts and weekly briefs from that
 activity.
 
 **Huddle Self-Hosted** runs the complete product on your own server with
-Docker. You get **one file, `install.sh`**, and access to two private container
-images. No source code is shipped.
+Docker. Everything you need is **one file, `install.sh`**, and two public container
+images on Docker Hub (`sharmarahu/huddle-runtime` and `sharmarahu/huddle-caddy`).
+No source code is shipped. A licence key from your provider unlocks use beyond the
+30-day evaluation.
 
 ## Install in one command
 
@@ -19,7 +21,7 @@ Compose v2 (Linux); 2 CPU cores and 2 GB of free memory (4 and 4 GB
 recommended); 10 GB of disk; ports **80 and 443** free; Chrome, Edge or Firefox.
 
 ```bash
-docker login                     # the Docker Hub account that was granted access
+curl -fsSLO https://raw.githubusercontent.com/sharmarahu/huddles.fyi/main/install.sh
 bash install.sh --email you@company.com --license HUDDLE1.xxxx
 ```
 
@@ -198,5 +200,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Licensing
 
-Huddle Self-Hosted is proprietary software, licensed per customer. Use of the
-images and the installer requires a licence agreement.
+Huddle Self-Hosted is proprietary software. The images and the installer are
+free to download and evaluate for 30 days; continued use requires a licence
+agreement and licence key. Reverse engineering and redistribution are not
+permitted.
